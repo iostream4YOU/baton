@@ -1,0 +1,11 @@
+{
+  "name": "baton",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Train next to your friends' ghosts, then pass the baton. No build step, no server, no login.",
+  "scripts": {
+    "start": "node serve.js",
+    "test": "node --test tests/*.test.js"
+  }
+}

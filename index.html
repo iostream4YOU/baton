@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Baton: every rep moves you forward</title>
+  <meta name="description" content="Train next to your friends' ghosts, then pass the baton. No login, no video.">
+  <meta name="theme-color" content="#050706">
+  <meta property="og:title" content="You've been passed the baton">
+  <meta property="og:description" content="Open it and train next to your friend's ghost. Two minutes, no login.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://baton-crew.vercel.app/">
+  <meta property="og:image" content="https://baton-crew.vercel.app/icons/preview.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Two figures passing a light between them beside the words: You've been passed the baton">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <style>html { background: #050706; }</style>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <!-- Loaded as "print" first, so a slow font can never hold up the app. -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/glass.css">
+</head>
+<body>
+  <div id="phone">
+    <main id="screen"></main>
+    <nav id="nav" aria-label="Main" hidden></nav>
+    <div id="toast" role="status" aria-live="polite"></div>
+  </div>
+  <noscript>Baton needs JavaScript to count your reps.</noscript>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
