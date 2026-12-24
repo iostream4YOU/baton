@@ -70,6 +70,7 @@ h2 { font-size: 18px; line-height: 1.25; font-weight: 700; letter-spacing: -.01e
 .card.tint { background: var(--lime-soft); border-color: rgb(183 255 0 / 25%); }
 .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .row > :first-child { min-width: 0; }
+.row > .pill { flex: none; } /* never squeeze a button to fit the words beside it */
 .stack { display: grid; gap: 6px; }
 .caption { padding: 14px 18px 16px; border-top: 1px solid var(--line); }
 .bar { height: 6px; border-radius: 9px; background: rgb(255 255 255 / 9%); overflow: hidden; }
