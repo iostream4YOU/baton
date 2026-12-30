@@ -56,16 +56,21 @@ export class DemoFigure {
     const side = move.side && (this.view === 'side' || !move.ideal);
     let pose = side ? move.side(this.p) : move.ideal(this.p);
     if (move.alternates && !side && this.round % 2) pose = mirrorPose(pose);
-    const floor = h - 22;
+    const [below, spare] = h < 120 ? [10, 16] : [22, 40]; // a short screen gets a bigger figure
+    const floor = h - below;
     ctx.strokeStyle = 'rgb(244 247 242 / 14%)';
     ctx.beginPath();
     ctx.moveTo(w * 0.2, floor);
     ctx.lineTo(w * 0.8, floor);
     ctx.stroke();
-    const unit = ((h - 40) / 4.35) * (move.zoom ?? 1);
+    const unit = ((h - spare) / 4.35) * (move.zoom ?? 1);
     const x = w / 2 + (move.shift ?? 0) * unit;
     if (move.prop?.wall) this.#wall(ctx, x + move.prop.wall * unit, floor, unit);
+    const props = move.props?.(this.p, pose) ?? [];
+    const at = (px, py) => [x + px * unit, floor - py * unit];
+    for (const [kind, x1, y1, x2, y2, width] of props) if (kind === 'line') this.#line(ctx, at(x1, y1), at(x2, y2), width * unit);
     drawFigure(ctx, pose, { x, y: floor, unit, kind: 'you', tiptoe: move.tiptoe?.(this.p) });
+    for (const [kind, px, py, radius] of props) if (kind === 'disc') this.#disc(ctx, ...at(px, py), radius * unit);
     if (move.prop?.dumbbells) this.#dumbbell(ctx, x + pose[J.rWri][0] * unit, floor - (pose[J.rWri][1] - 0.09) * unit, unit);
   }
 
@@ -74,14 +79,25 @@ export class DemoFigure {
     ctx.fillRect(x, floor - 4.1 * unit, 5, 4.1 * unit);
   }
 
-  /** Seen from the end, so it is a round plate in front of the hand. */
-  #dumbbell(ctx, x, y, unit) {
+  /** Benches, seats and cables, drawn behind the figure. */
+  #line(ctx, from, to, width) {
     ctx.beginPath();
-    ctx.arc(x, y, 0.2 * unit, 0, Math.PI * 2);
+    ctx.moveTo(...from);
+    ctx.lineTo(...to);
+    Object.assign(ctx, { strokeStyle: '#5d685f', lineWidth: Math.max(1.5, width), lineCap: 'round' });
+    ctx.stroke();
+  }
+
+  #dumbbell(ctx, x, y, unit) { this.#disc(ctx, x, y, 0.2 * unit); }
+
+  /** A weight seen from the end, so it is a round plate in front of the hand. */
+  #disc(ctx, x, y, radius) {
+    ctx.beginPath();
+    ctx.arc(x, y, radius, 0, Math.PI * 2);
     ctx.fillStyle = '#A4AEA5';
     ctx.fill();
     ctx.beginPath();
-    ctx.arc(x, y, 0.07 * unit, 0, Math.PI * 2);
+    ctx.arc(x, y, radius * 0.32, 0, Math.PI * 2);
     ctx.fillStyle = '#050706';
     ctx.fill();
   }

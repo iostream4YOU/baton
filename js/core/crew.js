@@ -9,8 +9,9 @@ export const MAX_CREW = 6;
 export const newId = (length = 6) =>
   Array.from(crypto.getRandomValues(new Uint8Array(length)), (b) => 'abcdefghjkmnpqrstuvwxyz23456789'[b % 31]).join('');
 
-/** days: { dayNumber: metres }. v goes up on every change. ghost is packed (see ghost.js). */
-export const newMember = (id, name) => ({ id, name, v: 1, days: {}, ghost: null, run: null, last: 'set' });
+/** days: { dayNumber: metres }. v goes up on every change. ghost, run and gym are packed (see ghost.js, track.js, gym.js).
+ * plan is a gym plan this person shares, goal a crew challenge they started. last: 'set', 'run', 'gym' or 'plan'. */
+export const newMember = (id, name) => ({ id, name, v: 1, days: {}, ghost: null, run: null, gym: null, plan: null, goal: null, last: 'set' });
 export const newCrew = (member) => ({ id: newId(), members: { [member.id]: member } });
 
 export function mergeMembers(a, b) {
@@ -29,6 +30,17 @@ export function addSet(member, { day, metres, ghost }) {
 /** Record a finished run. Real metres count as real metres. run is packed (see track.js) and holds no places. */
 export function addRun(member, { day, metres, run }) {
   return { ...member, v: member.v + 1, run, last: 'run', days: { ...member.days, [day]: (member.days[day] ?? 0) + Math.round(metres) } };
+}
+
+/** Record a finished gym workout. Every rep moves the crew, however heavy it was. */
+export function addWorkout(member, { day, metres, gym }) {
+  return { ...member, v: member.v + 1, gym, last: 'gym', days: { ...member.days, [day]: (member.days[day] ?? 0) + metres } };
+}
+
+/** Two phones can each add people before they meet. Keep me and the sender, then whoever moved last, so links stay readable. */
+export function fitCrew(members, first) {
+  const others = Object.values(members).filter((m) => !first.includes(m.id)).sort((a, b) => (lastDay(b) ?? 0) - (lastDay(a) ?? 0));
+  return Object.fromEntries([...first.map((id) => members[id]), ...others].slice(0, MAX_CREW).map((m) => [m.id, m]));
 }
 
 const sum = (list) => list.reduce((a, b) => a + b, 0);

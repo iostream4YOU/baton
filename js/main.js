@@ -8,24 +8,30 @@ import { decodeBaton } from './core/link.js';
 import { createNav } from './nav.js';
 import { startLight } from './glass.js';
 import { sound } from './sound.js';
-import { welcome, questions } from './screens/welcome.js';
+import { welcome } from './screens/welcome.js';
+import { questions, ready, welcomeBack } from './screens/setup.js';
 import { receive } from './screens/receive.js';
 import { today, rest } from './screens/today.js';
 import { workout } from './screens/workout.js';
 import { arrive, done, passed } from './screens/done.js';
 import { route } from './screens/route.js';
 import { crew } from './screens/crew.js';
-import { guide, lesson, gymDay } from './screens/guide.js';
+import { guide, lesson } from './screens/guide.js';
+import { gymPlan, gymEdit, gymDay, basics } from './screens/gym-plan.js';
+import { gymSession } from './screens/gym-session.js';
+import { gymDone } from './screens/gym-done.js';
 import { you } from './screens/you.js';
 import { run, runs } from './screens/run.js';
 import { runDone } from './screens/run-done.js';
 
-const SCREENS = { welcome, questions, receive, today, rest, workout, arrive, done, passed, route, crew, guide, lesson, gymDay, you, run, runs, runDone };
-const UPDATES_IN_PLACE = new Set(['today', 'you', 'runDone']);
+const SCREENS = { welcome, questions, ready, welcomeBack, receive, today, rest, workout, arrive, done, passed, route, crew, guide, lesson, basics, gymPlan, gymEdit, gymDay, gymSession, gymDone, you, run, runs, runDone };
+const UPDATES_IN_PLACE = new Set(['today', 'you', 'runDone', 'gymDay', 'gymEdit', 'crew']);
 const $ = (id) => document.getElementById(id);
 
+const query = new URLSearchParams(location.search);
+
 class App {
-  store = new Store({ friendView: new URLSearchParams(location.search).has('friend') });
+  store = new Store({ friendView: query.has('friend'), sample: /^[0-3]$/.test(query.get('try')) ? Number(query.get('try')) : null });
   current = null;
   cleanup = null;
 

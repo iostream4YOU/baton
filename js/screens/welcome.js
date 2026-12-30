@@ -1,5 +1,4 @@
 import { html } from '../html.js';
-import { LEVELS, GOALS } from '../core/plan.js';
 import { demoBaton } from '../demo.js';
 import { lockup } from '../logo.js';
 import { heroStage } from './welcome-hero.js';
@@ -38,11 +37,13 @@ export function welcome(app) {
         <div class="panel glass">
           <p id="text" aria-live="polite">Meera is a sample friend. Tap to do one knee lift together.</p>
           <button class="btn main" id="go" data-do="go">Move with Meera</button>
-          <button class="btn glass" data-do="start">Start my own crew</button>
+          <button class="btn glass" data-do="start">Set up my profile</button>
+          <button class="link" data-do="back">I have used Baton before</button>
         </div>
       </section>`,
     actions: {
       start: () => app.go('questions'),
+      back: () => app.go('welcomeBack'),
       go() {
         if (reps < TASTE) { hero.rep(landed); return; }
         const { store } = app;
@@ -54,53 +55,6 @@ export function welcome(app) {
     mount(root) {
       hero = heroStage(root.querySelector('#hero'), { bottom: root.querySelector('.panel').offsetHeight + 48, name: 'Meera' });
       return () => hero.destroy();
-    },
-  };
-}
-
-/** Four short questions. `baton` is set when a friend's link brought them here. */
-export function questions(app, { baton = null, then = 'workout', step = 0, answers = {} } = {}) {
-  const next = (change) => {
-    const all = { ...answers, ...change };
-    if (step < 3) return app.go('questions', { baton, then, step: step + 1, answers: all });
-    app.store.signUp(all);
-    if (baton) app.store.accept(baton);
-    app.go(baton ? then : 'today');
-  };
-  const steps = [
-    () => html`
-      <h1>What should friends call you?</h1>
-      <form class="stack" style="gap:16px">
-        <input class="field" name="name" maxlength="16" autocomplete="nickname" enterkeyhint="next" placeholder="Nickname" aria-label="Nickname" required>
-        <button class="btn main">Next</button>
-      </form>
-      <p class="muted small">Anyone with your crew's link can see it.</p>`,
-    () => html`
-      <h1>How much have you been moving lately?</h1>
-      <p class="muted">This sets your first number of reps. Friends keep their own.</p>
-      <div class="choices">${LEVELS.map((l, i) => html`<button class="choice" data-do="level" data-value="${i}">${l.name}<small>${l.hint}</small></button>`)}</div>`,
-    () => html`
-      <h1>What would you like most?</h1>
-      <p class="muted">This picks your moves. Nothing here is about weight or looks.</p>
-      <div class="choices">${Object.entries(GOALS).map(([id, g]) => html`<button class="choice" data-do="goal" data-value="${id}">${g.name}<small>${g.hint}</small></button>`)}</div>`,
-    () => html`
-      <h1>What suits you best?</h1>
-      <p class="muted">You can change this any time.</p>
-      <div class="choices">
-        <button class="choice" data-do="seated" data-value="">Standing moves<small>Squats, knee lifts and more</small></button>
-        <button class="choice" data-do="seated" data-value="1">Seated moves only<small>Everything works from a chair</small></button>
-      </div>`,
-  ];
-  return {
-    html: html`<section class="page"><p class="muted small">${step + 1} of 4</p>${steps[step]()}</section>`,
-    actions: {
-      submit(form) {
-        const name = form.elements.name.value.trim();
-        if (name) next({ name });
-      },
-      level: (el) => next({ level: Number(el.dataset.value) }),
-      goal: (el) => next({ goal: el.dataset.value }),
-      seated: (el) => next({ seated: Boolean(el.dataset.value) }),
     },
   };
 }

@@ -5,18 +5,20 @@ import { PATH } from '../core/plan.js';
 import { crossed, locate } from '../core/route.js';
 import { crewStreak } from '../core/crew.js';
 import { unpackGhost } from '../core/ghost.js';
-import { passBaton, batonUrl, shareImage } from '../share.js';
+import { passBaton, samePhoneUrl, shareImage } from '../share.js';
 import { FigureScene } from '../stage/figure.js';
 import { Celebration } from '../stage/celebration.js';
 import { Handoff } from '../stage/handoff.js';
 import { runDone } from './run-done.js';
+import { gymDone } from './gym-done.js';
+import { friendKey } from '../store.js';
 import { drawCard, cardBlob } from '../card.js';
 
 /** Shown only when the set carried the crew past a landmark. Otherwise straight to "done". */
 export function arrive(app, result) {
   const place = crossed(result.before, result.after);
-  const next = result.run ? 'runDone' : 'done';
-  if (!place) return result.run ? runDone(app, result) : done(app, result);
+  const [next, screen, label] = result.run ? ['runDone', runDone, 'See my run'] : result.workout ? ['gymDone', gymDone, 'See my workout'] : ['done', done, 'Pass the baton'];
+  if (!place) return screen(app, result);
   const { store } = app;
   const crew = [store.me, ...store.friends].slice(0, 6)
     .map((m) => ({ ghost: m.ghost && unpackGhost(m.ghost), kind: m.id === store.data.me.id ? 'you' : 'ghost' }))
@@ -29,7 +31,7 @@ export function arrive(app, result) {
         <div class="page">
           <div class="stack center"><h1>You brought the crew to <span class="lime">${place.name}.</span></h1><p class="muted">${crew.length > 1 ? 'Each of you carried the baton part of the way.' : 'Every metre of it was yours.'}</p></div>
           <div class="actions push">
-            <button class="btn main" data-do="next">${result.run ? 'See my run' : 'Pass the baton'}</button>
+            <button class="btn main" data-do="next">${label}</button>
             <button class="btn glass" data-do="picture">Save this picture</button>
           </div>
         </div>
@@ -118,10 +120,12 @@ export function done(app, result) {
 const reachedText = (step) => (step.opens ? `${MOVES[step.opens].name} is now open.` : step.day === 1 ? 'The first one is the hardest.' : step.why);
 
 /** Your ghost leaves your phone and lands in a friend's. Then you can look over their shoulder. */
-export function passed(app, { ghost, note, copied }) {
+export function passed(app, { ghost, note, copied, gym }) {
   const { store } = app;
   const [title, text] = store.friendView
     ? ['On its way back.', 'Your friend is about to train beside you.']
+    : gym
+      ? [copied ? 'Your workout is in the link.' : 'Your workout is on its way.', copied ? 'Paste it to a friend. They get your exercises, with weights that fit them.' : 'They get your exercises, with weights that fit them.']
     : copied
       ? ['Your ghost is in the link.', 'Paste it to a friend. It starts moving as soon as they open it.']
       : ['Your ghost is on its way.', 'When they send theirs back, open the link and train beside them.'];
@@ -142,10 +146,10 @@ export function passed(app, { ghost, note, copied }) {
       home: () => app.go('today'),
       /** Open my own link as a friend, in a separate throwaway session on this phone. */
       peek() {
-        sessionStorage.clear();
-        location.href = batonUrl(store, note).replace('#', '?friend#');
+        sessionStorage.removeItem(friendKey(store.sample));
+        location.href = samePhoneUrl(store, { friend: true, note });
       },
-      returnIt: () => { location.href = batonUrl(store, note); },
+      returnIt: () => { location.href = samePhoneUrl(store, { friend: false, note }); },
     },
     mount(root) {
       const show = () => root.querySelector('.later')?.classList.add('ready');

@@ -51,7 +51,7 @@ export const PATH = [
   { day: 1, title: 'Make your first ghost', why: 'Any size counts. You only need to begin.' },
   { day: 2, title: 'Come back once', why: 'Your day 1 ghost, or a friend, is waiting beside you.', opens: 'curl' },
   { day: 4, title: 'Find your usual time', why: 'Try the same time of day as last time.', opens: 'raise' },
-  { day: 6, title: 'Try your first gym day', why: 'You know every move in it by now.', opens: 'jack' },
+  { day: 6, title: 'Try a gym day', why: 'Your plan shows every exercise and remembers your weights.', opens: 'jack' },
   { day: 7, title: 'Your first week', why: 'See everything you and your crew moved, in one flight.' },
   { day: 9, title: 'Look back', why: 'Open Guide and watch your first ghost next to today.' },
   { day: 12, title: 'This is yours now', why: 'Twelve days of showing up. Bring someone new in.' },

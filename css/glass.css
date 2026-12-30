@@ -192,8 +192,8 @@
 .vague[hidden] { display: none; }
 .vague .pill { flex: none; }
 /* On map screens messages appear at the top, clear of the controls. */
-#phone:has(.live) #toast { inset: calc(80px + env(safe-area-inset-top)) 20px auto; transform: translateY(-10px); }
-#phone:has(.live) #toast.show { transform: none; }
+#phone:is(:has(.live), :has(.session)) #toast { inset: calc(80px + env(safe-area-inset-top)) 20px auto; transform: translateY(-10px); }
+#phone:is(:has(.live), :has(.session)) #toast.show { transform: none; }
 /* The keyboard focus ring follows the round button instead of drawing a box. */
 .record:focus-visible { outline: none; }
 .record:focus-visible i { outline: 2px solid var(--text); outline-offset: 9px; }
@@ -220,7 +220,7 @@
 .route-screen .title { right: 78px; }
 .route-screen .round[disabled] { opacity: .4; }
 .page { gap: 15px; }
-@media (max-height: 700px) { #mates { height: 100px !important; } .page .caption { padding: 12px 16px 14px; } }
+@media (max-height: 700px) { #mates { height: 112px !important; } .page .caption { padding: 12px 16px 14px; } }
 
 /* Last rule of the last file: main.js starts the app once this is in use. */
 :root { --styles-ready: 1; }

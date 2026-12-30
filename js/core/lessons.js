@@ -1,5 +1,6 @@
 import { MOVES } from './moves.js';
 import { EXTRAS } from './extras.js';
+import { LIFTS_TAUGHT } from './lifts.js';
 
 // What the Guide teaches. `p` is how far into the move the figure stands while a step is explained (0 rest, 1 full).
 
@@ -85,19 +86,19 @@ export const LESSONS = {
   },
 };
 
-/** Everything the Guide can demonstrate: the counted moves plus a few to do at your own pace. */
-export const EXERCISES = { ...MOVES, ...EXTRAS };
-for (const [id, extra] of Object.entries(EXTRAS)) LESSONS[id] = extra.lesson;
+/** Everything the Guide can demonstrate: the counted moves, a few to do at your own pace, and the gym lifts. */
+export const EXERCISES = { ...MOVES, ...EXTRAS, ...LIFTS_TAUGHT };
+for (const [id, extra] of Object.entries({ ...EXTRAS, ...LIFTS_TAUGHT })) LESSONS[id] = extra.lesson;
 
 /** Tap a body part, see what works it. The first exercise listed is the easiest to start with. */
 export const BODY_PARTS = {
-  shoulders: { name: 'Shoulders', exercises: ['reach', 'raise'] },
-  chest: { name: 'Chest', exercises: ['wallpush'] },
-  back: { name: 'Back', exercises: ['row'] },
-  arms: { name: 'Arms', exercises: ['curl', 'wallpush'] },
-  core: { name: 'Core', exercises: ['knee', 'bridge'] },
-  glutes: { name: 'Glutes', exercises: ['bridge', 'squat'] },
-  legs: { name: 'Upper legs', exercises: ['squat', 'knee', 'jack'] },
+  shoulders: { name: 'Shoulders', exercises: ['reach', 'raise', 'dbpress'] },
+  chest: { name: 'Chest', exercises: ['wallpush', 'chestpress', 'bench'] },
+  back: { name: 'Back', exercises: ['row', 'pulldown', 'seatedrow', 'deadlift'] },
+  arms: { name: 'Arms', exercises: ['curl', 'wallpush', 'pushdown'] },
+  core: { name: 'Core', exercises: ['knee', 'bridge', 'plank'] },
+  glutes: { name: 'Glutes', exercises: ['bridge', 'squat', 'hipthrust', 'rdl'] },
+  legs: { name: 'Upper legs', exercises: ['squat', 'knee', 'jack', 'goblet', 'legpress', 'bsquat', 'legcurl'] },
   calves: { name: 'Calves', exercises: ['calf', 'jack'] },
 };
 
@@ -114,20 +115,3 @@ export const VIDEOS = {
   bridge: { id: 'bpUudcsZQ8g', by: 'WashU Medicine Orthopedics' },
   calf: { id: 'KRJIKsY02nE', by: 'Strength, Verified' },
 };
-
-/** One gentle visit made only of moves the app already taught. */
-export const GYM_DAY = [
-  { title: 'Walk on the treadmill', amount: '5 minutes, easy pace' },
-  { title: 'Squat', amount: '8 reps, no weight', move: 'squat' },
-  { title: 'Sky reach', amount: '8 reps, light dumbbells or none', move: 'reach' },
-  { title: 'Arm curl', amount: '8 reps, light dumbbells', move: 'curl' },
-  { title: 'Knee lift', amount: '10 reps', move: 'knee' },
-  { title: 'Walk slowly to finish', amount: '3 minutes' },
-];
-
-export const GYM_TIPS = [
-  ['Which weight?', 'Pick one you could lift about 15 times. If the last reps change your shape, go lighter.'],
-  ['How do I use this machine?', 'Ask the staff to show you once. Beginners ask this every day.'],
-  ['What do I say?', '"Are you using this?" is all you need. Wipe it down when you finish.'],
-  ['Feeling nervous?', 'Go at a quiet hour, bring a friend, or stay for ten minutes. That is still a visit.'],
-];

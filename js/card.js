@@ -95,6 +95,22 @@ export function drawRunCard(canvas, { run, days }) {
   return canvas;
 }
 
+/** A gym workout: each exercise with its best set. New bests are lit. */
+export function drawGymCard(canvas, { title, name, rows, stats }) {
+  const ctx = backdrop(canvas, leaf);
+  text(ctx, name === 'You' ? 'Workout done' : `${name} did`, 80, 130, { size: 52, weight: 700, color: '#A4AEA5' });
+  text(ctx, title, 74, 258, { size: 132, color: '#B7FF00' });
+  const gap = Math.min(104, 620 / rows.length);
+  rows.forEach(([lift, amount, best], i) => {
+    const y = 390 + i * gap;
+    text(ctx, lift, 80, y, { size: 44, weight: 700, max: 520 });
+    text(ctx, amount, W - 80, y, { size: 44, align: 'right', color: best ? '#B7FF00' : '#F4F7F2', max: 360 });
+    if (best) text(ctx, 'New best', W - 80, y + 36, { size: 26, weight: 700, align: 'right', color: '#A4AEA5' });
+  });
+  footer(ctx, stats);
+  return canvas;
+}
+
 // Turn side-on recordings towards the exchange. Never change the saved loop.
 function portrait(ghost, name, centre, kind, halfWidth) {
   const direction = kind === 'you' ? 1 : -1;

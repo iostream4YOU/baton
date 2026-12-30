@@ -6,7 +6,7 @@ import { RepCounter, TapCounter, BodySpace } from '../js/core/reps.js';
 import { newMember, newCrew, mergeMembers, addSet, crewMetres, crewStreak, carriedSince } from '../js/core/crew.js';
 import { encodeBaton, decodeBaton } from '../js/core/link.js';
 import { planSet, PATH, GOALS, nextStep, suggestedSize } from '../js/core/plan.js';
-import { LESSONS, EXERCISES, BODY_PARTS, VIDEOS, GYM_DAY } from '../js/core/lessons.js';
+import { LESSONS, EXERCISES, BODY_PARTS, VIDEOS } from '../js/core/lessons.js';
 import { STOPS, stopNamed, ROUTE_LENGTH, locate, crossed } from '../js/core/route.js';
 
 /** Act out `reps` reps at 30 fps with a little camera noise. */
@@ -121,7 +121,7 @@ test('a baton link round-trips, stays short, and rejects junk', () => {
   const crew = newCrew(me);
   const text = encodeBaton({ crew, from: 'aa', note: 2 });
   assert.deepEqual(decodeBaton(text).crew, crew);
-  assert.ok(text.length < 1200, `${text.length} characters`);
+  assert.ok(text.length < 1250, `${text.length} characters`);
   for (const bad of ['', 'nope', text.slice(0, -20), btoa('[1,2,3]')]) assert.equal(decodeBaton(bad), null);
 });
 
@@ -153,19 +153,18 @@ test('new moves open with days moved, and seated people never wait', () => {
   assert.equal(nextStep(12), null);
 });
 
-test('every move has a full lesson, and the gym day only uses moves we teach', () => {
+test('every move has a full lesson', () => {
   for (const id of MOVE_IDS) {
     assert.ok(LESSONS[id].steps.length >= 3 && LESSONS[id].fixes.length >= 2 && LESSONS[id].gym);
     if (MOVES[id].side) for (const p of [0, 0.5, 1]) assert.ok(MOVES[id].side(p).flat().every(Number.isFinite));
   }
-  assert.ok(GYM_DAY.every((s) => !s.move || MOVES[s.move]));
 });
 
 test('every body part has an exercise, and every exercise can be demonstrated', () => {
   for (const part of Object.values(BODY_PARTS)) assert.ok(part.exercises.length && part.exercises.every((id) => EXERCISES[id]));
   const taught = new Set(Object.values(BODY_PARTS).flatMap((part) => part.exercises));
   for (const [id, exercise] of Object.entries(EXERCISES)) {
-    assert.ok(taught.has(id) && LESSONS[id] && VIDEOS[id].id.length === 11);
+    assert.ok(taught.has(id) && LESSONS[id] && (!VIDEOS[id] || VIDEOS[id].id.length === 11), id);
     for (const view of [exercise.ideal, exercise.side].filter(Boolean)) {
       for (const p of [0, 0.5, 1]) assert.ok(view(p).length === 13 && view(p).flat().every(Number.isFinite), `${id} at ${p}`);
     }

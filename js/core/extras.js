@@ -4,10 +4,10 @@
 
 import { fromAngle, sideOn } from './moves.js';
 
-const [THIGH, SHIN, UPPER_ARM, FOREARM] = [0.83, 0.82, 0.58, 0.52];
+export const [THIGH, SHIN, UPPER_ARM, FOREARM] = [0.83, 0.82, 0.58, 0.52];
 
 /** Where the middle joint goes when both ends are fixed (an elbow or a knee). bend is 1 or -1. */
-function joint([ax, ay], [bx, by], first, second, bend) {
+export function joint([ax, ay], [bx, by], first, second, bend) {
   const d = Math.min(Math.hypot(bx - ax, by - ay), first + second - 0.001);
   const along = (first ** 2 - second ** 2 + d ** 2) / (2 * d);
   const off = Math.sqrt(Math.max(0, first ** 2 - along ** 2)) * bend;

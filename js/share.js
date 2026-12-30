@@ -7,6 +7,12 @@ export function batonUrl(store, note = 0) {
   return `${location.origin}${location.pathname}#b=${encodeBaton({ crew, from: me.id, note, demo })}`;
 }
 
+/** The same baton opened on this phone: as the friend, or back as yourself. Keeps a sample session a sample. */
+export function samePhoneUrl(store, { friend, note = 0, baton = true }) {
+  const query = [friend && 'friend', store.sample !== null && `try=${store.sample}`].filter(Boolean).join('&');
+  return `${location.pathname}${query && `?${query}`}${baton ? new URL(batonUrl(store, note)).hash : ''}`;
+}
+
 /** @returns 'shared' | 'copied' | 'cancelled' | 'failed' */
 export async function passBaton(store, { note = 0, text } = {}) {
   const url = batonUrl(store, note);
@@ -17,12 +23,14 @@ export async function passBaton(store, { note = 0, text } = {}) {
   return copy(`${message} ${url}`);
 }
 
-export async function shareImage(blob, text) {
-  const file = new File([blob], 'baton.png', { type: 'image/png' });
+export const shareImage = (blob, text) => saveFile(new File([blob], 'baton.png', { type: 'image/png' }), text);
+
+/** Hand a file to the phone's share sheet, or download it when there is none. */
+export async function saveFile(file, text) {
   if (navigator.canShare?.({ files: [file] })) {
-    try { await navigator.share({ files: [file], text }); return 'shared'; } catch (e) { if (e.name === 'AbortError') return 'cancelled'; }
+    try { await navigator.share({ files: [file], ...(text && { text }) }); return 'shared'; } catch (e) { if (e.name === 'AbortError') return 'cancelled'; }
   }
-  const link = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: 'baton.png' });
+  const link = Object.assign(document.createElement('a'), { href: URL.createObjectURL(file), download: file.name });
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
   return 'saved';

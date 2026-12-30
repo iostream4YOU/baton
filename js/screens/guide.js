@@ -1,7 +1,8 @@
 import { html } from '../html.js';
 import { MOVES, movesFor } from '../core/moves.js';
-import { LESSONS, EXERCISES, BODY_PARTS, VIDEOS, GYM_DAY, GYM_TIPS } from '../core/lessons.js';
+import { LESSONS, EXERCISES, BODY_PARTS, VIDEOS } from '../core/lessons.js';
 import { PATH } from '../core/plan.js';
+import { LIFTS } from '../core/gym.js';
 import { unpackGhost } from '../core/ghost.js';
 import { bodyMap } from '../bodymap.js';
 import { DemoFigure } from '../demo-figure.js';
@@ -32,7 +33,8 @@ export function guide(app, { part = 'legs' } = {}) {
         <div class="stack"><h1>What do you want <span class="lime">to work on?</span></h1><p class="muted">Tap a body part. Every exercise is shown slowly, step by step.</p></div>
         <div class="card" id="map">${bodyMap(part)}</div>
         <div class="choices" id="exercises" aria-live="polite">${exerciseList(store, part)}</div>
-        <button class="btn main" data-do="gym">Plan my first gym day</button>
+        <button class="btn main" data-do="gym">Open my gym plan</button>
+        <button class="choice row" data-do="basics"><span>New to the gym?<small>Sets, weights, rest and food in plain words</small></span><span class="lime small">Read</span></button>
         ${compare && html`
           <div class="card flush">
             <canvas id="compare" style="height:190px" role="img" aria-label="Your first ghost next to your latest one"></canvas>
@@ -60,7 +62,8 @@ export function guide(app, { part = 'legs' } = {}) {
         document.getElementById('exercises').innerHTML = html`${exerciseList(store, part)}`;
       },
       lesson: (el) => app.go('lesson', { move: el.dataset.value, part }),
-      gym: () => app.go('gymDay'),
+      gym: () => app.go('gymPlan'),
+      basics: () => app.go('basics'),
     },
     mount(root) {
       const canvas = root.querySelector('#compare');
@@ -74,7 +77,7 @@ export function guide(app, { part = 'legs' } = {}) {
 }
 
 /** One move, demonstrated step by step. `back` is the screen to return to. */
-export function lesson(app, { move: id, back = 'guide', part }) {
+export function lesson(app, { move: id, back = 'guide', part, backTo = { part } }) {
   const move = EXERCISES[id];
   const counted = Boolean(MOVES[id]);
   const info = LESSONS[id];
@@ -99,18 +102,18 @@ export function lesson(app, { move: id, back = 'guide', part }) {
           <div><h2>Make it easier</h2><p class="muted">${move.easier.replace(/^Easier: /, '')}</p></div>
           <div><h2>At the gym</h2><p class="muted">${info.gym}</p></div>
         </div>
-        <div class="card flush" id="video">
+        ${video && html`<div class="card flush" id="video">
           <button class="caption row" data-do="video" style="width:100%;border:0;background:none;text-align:left">
             <span><h2>Watch a real person</h2><span class="muted small">Short clip by ${video.by}, played by YouTube. ${video.note}</span></span><span class="pill" style="display:grid;place-items:center">Play</span>
           </button>
-        </div>
+        </div>`}
         <p class="muted small">Stop if something hurts. If you have an injury or a health condition, check with a professional first.</p>
         ${counted
           ? html`<button class="btn main" data-do="try">Try three reps</button>`
-          : html`<p class="muted">Do 8 slow reps at your own pace. Your phone cannot see this one well enough to count it.</p><button class="btn main" data-do="back">Got it</button>`}
+          : html`${!LIFTS[id] && html`<p class="muted">Do 8 slow reps at your own pace. Your phone cannot see this one well enough to count it.</p>`}<button class="btn main" data-do="back">Got it</button>`}
       </section>`,
     actions: {
-      back: () => app.go(back, { part }),
+      back: () => app.go(back, backTo),
       try: () => app.go('workout', { move: id, reps: 3 }),
       view(el) {
         const side = demo.view === 'front';
@@ -131,23 +134,5 @@ export function lesson(app, { move: id, back = 'guide', part }) {
       demo = new DemoFigure(root.querySelector('#demo'), id, { onStep: show });
       return () => demo.destroy();
     },
-  };
-}
-
-export function gymDay(app) {
-  return {
-    html: html`
-      <section class="page">
-        <div><button class="link" data-do="back">Back</button></div>
-        <div class="stack"><h1>Your first gym day</h1><p class="muted">About 20 minutes. Once through is enough. Rest about a minute between moves.</p></div>
-        <div class="choices">
-          ${GYM_DAY.map((s, i) => s.move
-            ? html`<button class="choice row" data-do="lesson" data-value="${s.move}"><span>${i + 1}. ${s.title}<small>${s.amount}</small></span><span class="lime small">Watch</span></button>`
-            : html`<div class="choice">${i + 1}. ${s.title}<small>${s.amount}</small></div>`)}
-        </div>
-        <div class="card stack" style="gap:14px">${GYM_TIPS.map(([q, a]) => html`<div><h2>${q}</h2><p class="muted">${a}</p></div>`)}</div>
-        <p class="muted small">This is general guidance for beginners, not medical advice. Stop if something hurts.</p>
-      </section>`,
-    actions: { back: () => app.go('guide'), lesson: (el) => app.go('lesson', { move: el.dataset.value, back: 'gymDay' }) },
   };
 }

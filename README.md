@@ -4,6 +4,8 @@
 
 You do a tiny set. Your phone counts the reps and saves only your movement, never a video. You send a link. Your friend opens it and your glowing ghost is there, moving beside them. Every rep carries the whole crew 25 metres along a shared route. You can also record a walk or run on a live 3D map, anywhere in the world, beside a friend's pace.
 
+**At the gym**, Baton gives you a plan that fits how long you have trained, fills in your weights, and logs a set with one tap. A friend's reps sit beside yours as white dots. If they missed one, you can go and find it.
+
 No login, no installation, no server, no API keys.
 
 **Open the app: https://baton-crew.vercel.app** (made for a phone; on a laptop it shows inside a phone frame)
@@ -30,7 +32,11 @@ npm test
 4. Tap **See it on their phone**. You are now your friend, and your own ghost is waiting.
 5. Do their set and send it back. Both of you are now in the crew.
 
-New to exercise? Open **Guide**, tap a body part and watch any of the ten exercises step by step.
+**The gym side, in 60 seconds:** open **You** (top right on Today), then **For reviewers: every stage**. It opens Baton as someone with training history: 0 to 3 months, 3 to 12 months, 1 to 3 years, or more than 3. Tap **Start workout**, tap how many reps you did, and watch Kabir's missing rep. Then **Finish**, **Pass it back** and **See it on their phone**.
+
+**Two ways to start.** Tap **Set up my profile**. With 0 to 3 months of training you get three questions and a walk through your first visit. With more than a year you keep the split you already follow, bring your best sets, and Baton fills in every weight. You can challenge a friend to your best lift before your first workout here.
+
+New to exercise? Open **Guide**, tap a body part and watch any of the 24 exercises step by step, or read **New to the gym?**
 
 For the outdoor side, tap **Record**, then **Watch a demo run** if you are at a desk. It sends a made-up runner through the same tracker as real GPS, 8 times faster.
 
@@ -47,7 +53,9 @@ To see day 2, or coming back after a break, open **You** and use **skip ahead**.
 | `js/core/crew.js` | Merges crews without a server. |
 | `js/core/link.js` | Packs the crew into a link, and checks every field when one is opened. |
 | `js/core/plan.js` | Set sizes, comebacks and the first 12 days. |
-| `js/core/lessons.js`, `extras.js` | The Guide: steps, common fixes, body parts, first gym day, and four more exercises that are taught but not counted. |
+| `js/core/gym.js` | The gym rules: plans for four stages, the next weight, plateaus, a friend's sets beside yours, and packing a workout or plan into a link. |
+| `js/core/together.js` | Crew challenges, counted from the days everyone already shares. |
+| `js/core/lessons.js`, `extras.js`, `lifts.js`, `basics.js` | The Guide: steps, common fixes, body parts, the exercises that are taught but not counted by camera, and gym basics in plain words. |
 | `js/camera.js`, `pose-worker.js` | The pose AI, run in a background worker so the animation stays smooth. |
 | `js/core/track.js` | Turns noisy GPS into distance, pace, splits and climb, and runs the pace ghost. |
 | `js/gps.js`, `js/run-session.js`, `js/runs.js` | Real or demo GPS, one recording, and saved runs with crash recovery. |
@@ -58,7 +66,9 @@ To see day 2, or coming back after a break, open **You** and use **skip ahead**.
 | `js/stage/` | The canvas scenes: figures, workout stage, celebration. |
 | `js/screens/` | One file per screen. |
 
-## Four ideas worth reading in the code
+## Five ideas worth reading in the code
+
+**Logging is one tap because the app already knows the rest.** The plan knows the exercise, your last workout decides the weight, and the only question left is how many reps you did. The rule is simple: fill every set to the top of its range and the weight goes up by the smallest step. Three workouts without progress, and it goes 10% lighter once, so you can build past it. (`nextTarget` in `core/gym.js`, `screens/gym-session.js`)
 
 **A ghost is not a video.** Pose detection gives 13 joint positions per frame. All reps are averaged into one loop of 8 poses, stored as 208 bytes, plus the time between reps. (`core/reps.js`, `core/ghost.js`)
 
@@ -80,8 +90,11 @@ To see day 2, or coming back after a break, open **You** and use **skip ahead**.
 - Distances have been tested with simulated GPS, not yet against a measured outdoor route.
 - Glass refraction appears in Chrome and Edge. Safari shows the same glass without the bend.
 - Checked in Chromium and in Safari's engine at phone size. Camera counting and outdoor GPS still need more testing on real phones.
+- Gym weights are typed or tapped, not sensed. A phone cannot see how much is on the bar.
+- Estimated single lifts use the Epley formula. They are a guide for comparing sets, not a target.
+- The plans are general starting points, not coaching for an individual.
 - The link holds the crew, so friends see an update only when a baton reaches them. There are no live notifications.
-- Clearing browser data erases your record on that phone.
+- Clearing browser data erases your record on that phone. Your profile can be saved as a file and opened on another phone, because there is no account or password.
 - Rep counting works best facing the camera in good light, with one person in view.
 - The demonstration clips need YouTube to be reachable. The animated demonstrations do not.
 
