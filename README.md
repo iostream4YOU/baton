@@ -34,7 +34,7 @@ npm test
 
 **The gym side, in 60 seconds:** open **You** (top right on Today), then **For reviewers: every stage**. It opens Baton as someone with training history: 0 to 3 months, 3 to 12 months, 1 to 3 years, or more than 3. Tap **Start workout**, tap how many reps you did, and watch Kabir's missing rep. Then **Finish**, **Pass it back** and **See it on their phone**.
 
-**Two ways to start.** Tap **Set up my profile**. With 0 to 3 months of training you get three questions and a walk through your first visit. With more than a year you keep the split you already follow, bring your best sets, and Baton fills in every weight. You can challenge a friend to your best lift before your first workout here.
+**Two ways to start.** Tap **Set up my profile**. With 0 to 3 months of training you get five short steps and a walk through your first visit. Height and weight are optional: they show a healthy range, suggest a goal and shape the plan. With more than a year you keep the split you already follow, bring your best sets, and Baton fills in every weight. You can challenge a friend to your best lift before your first workout here.
 
 New to exercise? Open **Guide**, tap a body part and watch any of the 24 exercises step by step, or read **New to the gym?**
 
