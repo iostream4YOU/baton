@@ -246,7 +246,8 @@ export function gymSession(app, { swapping = false } = {}) {
         const result = store.finishWorkout();
         if (!result) { app.go('today'); app.toast('Nothing logged. It is here when you are ready.'); return; }
         sound.finish();
-        app.go('arrive', result);
+        document.querySelector('#toast').classList.remove('show'); // about the last set, and that is over
+        app.go('gymDone', result);
       },
     },
     mount(root) {

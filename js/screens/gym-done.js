@@ -2,6 +2,7 @@ import { html, distance, plural, icons, inside } from '../html.js';
 import { EXERCISES } from '../core/lessons.js';
 import { describe, bestSet, beside, answer } from '../core/gym.js';
 import { crewStreak } from '../core/crew.js';
+import { crossed } from '../core/route.js';
 import { unpackGhost, guideGhost } from '../core/ghost.js';
 import { passBaton, shareImage } from '../share.js';
 import { drawGymCard, cardBlob } from '../card.js';
@@ -21,8 +22,9 @@ function verdict({ name, id, theirs, mine }) {
 
 /** The workout is saved. See what went well, choose a lift to challenge friends with, and pass it on. */
 export function gymDone(app, result) {
-  const { workout, best, versus, volume, before, after } = result;
+  const { workout, best, versus, volume, reps, before, after } = result;
   const { store } = app;
+  const place = crossed(before, after); // a small note here: nobody ran anywhere
   const favourite = Math.max(0, workout.lifts.findIndex((l) => l.id === best[0]?.id));
   const dare = result.dare ?? favourite;
   const dareText = (i) => (workout.lifts[i] ? `${EXERCISES[workout.lifts[i].id].name}, ${describe(workout.lifts[i].id, bestSet(workout.lifts[i].sets))}. Beat it, or match the reps at your own weight.` : 'None this time.');
@@ -39,11 +41,12 @@ export function gymDone(app, result) {
           ${best.slice(0, 3).map((r) => html`<div class="row"><span>${EXERCISES[r.id].name}</span><span class="end"><strong>${describe(r.id, r.now)}</strong><small class="muted">was ${describe(r.id, r.old)}</small></span></div>`)}${best.length > 3 && html`<p class="muted small">And ${best.length - 3} more.</p>`}</div>`}
         <div class="card stats">
           <div><b>${workout.minutes} min</b><span>training</span></div>
-          <div><b>${volume ? `${volume.toLocaleString('en-IN')} kg` : plural(sets, 'set')}</b><span>${volume ? 'lifted' : 'finished'}</span></div>
-          <div><b>${distance(after - before)}</b><span>for your crew</span></div>
+          <div><b>${volume ? `${volume.toLocaleString('en-IN')} kg` : reps}</b><span>${volume ? 'lifted' : 'reps'}</span></div>
+          <div><b>${sets}</b><span>${sets === 1 ? 'set' : 'sets'}</span></div>
         </div>
         <details class="card"><summary><div><h2>Your challenge to them</h2><p class="muted small" id="dared">${dareText(dare)}</p></div></summary>
           <div class="choices" style="margin-top:14px">${workout.lifts.map((l, i) => html`<button class="choice" data-do="dare" data-value="${i}" aria-pressed="${i === dare}">${EXERCISES[l.id].name}<small>${setsText(l.id, l.sets)}</small></button>`)}</div></details>
+        <p class="muted small">This also moved your crew ${distance(after - before)} along its shared route${place ? `, to ${place.name}` : ''}.</p>
         <div class="actions push foot"><button class="btn main" data-do="pass">${versus ? 'Pass it back' : 'Pass the baton'}</button><button class="link" data-do="home">Not now</button></div>
       </section>`,
     actions: {
@@ -57,8 +60,8 @@ export function gymDone(app, result) {
         const chosen = result.dare ?? dare;
         store.setDare(chosen);
         const lift = workout.lifts[chosen];
-        const reps = (list) => list.map((s) => s[1]).join('-');
-        const text = versus ? `On ${lower(versus.id)} ${versus.name === 'Your friend' ? 'you' : versus.name} got ${reps(versus.theirs)}. I got ${reps(versus.mine)}. Your turn on Baton.` : `I just did ${workout.name} on Baton, ${plural(workout.minutes, 'minute')}. ${lift ? `Can you beat ${describe(lift.id, bestSet(lift.sets))} on ${lower(lift.id)}?` : 'Your turn.'}`;
+        const counts = (list) => list.map((s) => s[1]).join('-');
+        const text = versus ? `On ${lower(versus.id)} ${versus.name === 'Your friend' ? 'you' : versus.name} got ${counts(versus.theirs)}. I got ${counts(versus.mine)}. Your turn on Baton.` : `I just did ${workout.name} on Baton, ${plural(workout.minutes, 'minute')}. ${lift ? `Can you beat ${describe(lift.id, bestSet(lift.sets))} on ${lower(lift.id)}?` : 'Your turn.'}`;
         const how = store.friendView ? 'shared' : await passBaton(store, { text });
         if (app.shared(how)) app.go('passed', { ghost: unpackGhost(store.me.ghost ?? []) ?? guideGhost('squat'), gym: true, copied: how === 'copied' });
       },

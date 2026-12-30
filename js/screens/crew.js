@@ -45,7 +45,7 @@ export function crew(app) {
         ${members.length > 1 && challengeCard(store)}
         ${members.map((m) => html`<div class="card member"><canvas data-member="${m.id}" aria-hidden="true"></canvas>
           <div><h2>${m.name}${m.id === store.data.me.id && m.name !== 'You' && ' (you)'}</h2><p class="muted small">${when(m)}</p>
-          <p class="muted small">${plural(Object.keys(m.days).length, 'day')}, ${distance(memberMetres(m))}${m.last === 'gym' && m.gym ? `, ${unpackWorkout(m.gym).minutes ? 'last did ' : ''}${unpackWorkout(m.gym).name}` : m.last === 'run' && m.run ? `, last ran ${distance(m.run[0])}` : m.ghost && `, ${MOVES[m.ghost[0]].name.toLowerCase()}`}</p></div></div>`)}
+          <p class="muted small">${plural(Object.keys(m.days).length, 'day')}, ${distance(memberMetres(m))} on the route${m.last === 'gym' && m.gym ? `, ${unpackWorkout(m.gym).minutes ? 'last did ' : ''}${unpackWorkout(m.gym).name}` : m.last === 'run' && m.run ? `, last ran ${distance(m.run[0])}` : m.ghost && `, ${MOVES[m.ghost[0]].name.toLowerCase()}`}</p></div></div>`)}
         <p class="muted small">A baton link holds your crew's nicknames, days and ghosts. Anyone who has the link can see them.</p>
         <div class="actions dock"><button class="btn main" data-do="invite">${members.length < MAX_CREW ? 'Invite a friend' : 'Pass the baton'}</button></div>
       </section>`,

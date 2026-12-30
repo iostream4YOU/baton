@@ -120,7 +120,7 @@ export function gymDay(app, { index, short = false, from = app.store.data.invite
       /** Trained without the phone? Log the whole workout as planned. */
       already() {
         store.startWorkout(workout);
-        app.go('arrive', store.finishWorkout({ planned: true }));
+        app.go('gymDone', store.finishWorkout({ planned: true }));
         app.toast('Logged as planned.');
       },
     },

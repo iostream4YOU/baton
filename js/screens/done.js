@@ -10,14 +10,13 @@ import { FigureScene } from '../stage/figure.js';
 import { Celebration } from '../stage/celebration.js';
 import { Handoff } from '../stage/handoff.js';
 import { runDone } from './run-done.js';
-import { gymDone } from './gym-done.js';
 import { friendKey } from '../store.js';
 import { drawCard, cardBlob } from '../card.js';
 
 /** Shown only when the set carried the crew past a landmark. Otherwise straight to "done". */
 export function arrive(app, result) {
   const place = crossed(result.before, result.after);
-  const [next, screen, label] = result.run ? ['runDone', runDone, 'See my run'] : result.workout ? ['gymDone', gymDone, 'See my workout'] : ['done', done, 'Pass the baton'];
+  const [next, screen, label] = result.run ? ['runDone', runDone, 'See my run'] : ['done', done, 'Pass the baton'];
   if (!place) return screen(app, result);
   const { store } = app;
   const crew = [store.me, ...store.friends].slice(0, 6)
