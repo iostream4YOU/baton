@@ -108,6 +108,7 @@ export function gymDay(app, { index, short = false, from = app.store.data.invite
         <div class="stack"><h1>${workout.name}</h1><p class="muted">${guest ? `${guest.sender}'s workout, with weights that fit you. ` : ''}${plural(workout.lifts.length, 'exercise')}, about ${workout.minutes} minutes.</p></div>
         <div class="segments" role="group" aria-label="Length"><button data-do="full" aria-pressed="${!short}">Full</button><button data-do="short" aria-pressed="${short}">Busy day</button></div>
         <div class="choices">${workout.lifts.map((l) => html`<button class="choice row" data-do="lesson" data-value="${l.id}"><span>${EXERCISES[l.id].name}<small>${l.sets} × ${describe(l.id, [l.target.kg, l.target.reps])}</small></span><span class="lime small">How to</span></button>`)}</div>
+        ${workout.walk > 0 && html`<p class="muted small">Finish with ${workout.walk} minutes of easy walking, on a treadmill or outside.</p>`}
         ${running && html`<p class="muted small">You have a workout open. Starting this one replaces it.</p>`}
         <div class="actions push foot"><button class="btn main" data-do="start">Start workout</button>${store.gym.log.length > 0 && !guest && !running && html`<button class="link" data-do="already">I already did this one</button>`}</div>
       </section>`,

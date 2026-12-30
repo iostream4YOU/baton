@@ -54,6 +54,7 @@ To see day 2, or coming back after a break, open **You** and use **skip ahead**.
 | `js/core/link.js` | Packs the crew into a link, and checks every field when one is opened. |
 | `js/core/plan.js` | Set sizes, comebacks and the first 12 days. |
 | `js/core/gym.js` | The gym rules: plans for four stages, the next weight, plateaus, a friend's sets beside yours, and packing a workout or plan into a link. |
+| `js/core/body.js` | Healthy weight range for a height, the suggested goal, and scaling first weights. Optional, and never part of a link. |
 | `js/core/together.js` | Crew challenges, counted from the days everyone already shares. |
 | `js/core/lessons.js`, `extras.js`, `lifts.js`, `basics.js` | The Guide: steps, common fixes, body parts, the exercises that are taught but not counted by camera, and gym basics in plain words. |
 | `js/camera.js`, `pose-worker.js` | The pose AI, run in a background worker so the animation stays smooth. |
@@ -93,6 +94,7 @@ To see day 2, or coming back after a break, open **You** and use **skip ahead**.
 - Gym weights are typed or tapped, not sensed. A phone cannot see how much is on the bar.
 - Estimated single lifts use the Epley formula. They are a guide for comparing sets, not a target.
 - The plans are general starting points, not coaching for an individual.
+- The healthy range uses BMI (World Health Organization, adults). It cannot tell muscle from fat, and it is not medical advice.
 - The link holds the crew, so friends see an update only when a baton reaches them. There are no live notifications.
 - Clearing browser data erases your record on that phone. Your profile can be saved as a file and opened on another phone, because there is no account or password.
 - Rep counting works best facing the camera in good light, with one person in view.

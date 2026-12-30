@@ -7,6 +7,7 @@ import { packGhost, unpackGhost, guideGhost } from './core/ghost.js';
 import { planSet, METRES_PER_REP } from './core/plan.js';
 import { STAGES, LIFTS, MAX_LIFTS, KNOWN_LIFTS, starterPlan, planFrom, prescribe, nextTarget, buildWorkout, suited, records, repsIn, volume, packWorkout, unpackWorkout, packPlan, unpackPlan } from './core/gym.js';
 import { packRun } from './core/track.js';
+import { isBody, sizeFactor } from './core/body.js';
 import { encodeBaton, decodeBaton } from './core/link.js';
 import { saveRun, deleteAllRuns } from './runs.js';
 import { sampleGym } from './demo-gym.js';
@@ -58,10 +59,10 @@ export class Store {
 
   get daysMoved() { return Object.keys(this.me?.days ?? {}).length; }
 
-  signUp({ name, level, seated = false, goal = 'habit', stage = level, place = 'home', style = null, known = {} }) {
+  signUp({ name, level, seated = false, goal = 'habit', stage = level, place = 'home', style = null, known = {}, body = null, aim = null }) {
     const id = newId();
     const member = newMember(id, name);
-    this.save({ me: { id, level, seated, goal, stage }, crew: newCrew(member), mode: place === 'gym' ? 'gym' : 'set', gym: { ...EMPTY_GYM, plan: style ? planFrom(style) : null, known } });
+    this.save({ me: { id, level, seated, goal, stage, aim, body: isBody(body) ? body : null }, crew: newCrew(member), mode: place === 'gym' ? 'gym' : 'set', gym: { ...EMPTY_GYM, plan: style ? planFrom(style) : null, known } });
   }
 
   rename(name) {
@@ -186,7 +187,7 @@ export class Store {
     return found.find((f) => f.id === from) ?? found.find((f) => f.dare) ?? found[0] ?? null;
   }
 
-  get #gymOptions() { return { log: this.gym.log, known: this.gym.known, stage: this.stage, today: this.today }; }
+  get #gymOptions() { return { log: this.gym.log, known: this.gym.known, stage: this.stage, today: this.today, aim: this.data.me.aim, size: sizeFactor(this.data.me.body) }; }
 
   /** The workout a friend passed me, or null. */
   guest(from = this.data.invite?.from) {
@@ -215,7 +216,7 @@ export class Store {
 
   /** A lift for a workout that is already running, with its weight worked out. */
   liftNow(id) {
-    const spec = prescribe(id, this.stage);
+    const spec = prescribe(id, this.stage, this.data.me.aim);
     const { kg, reps, why } = nextTarget(spec, this.#gymOptions);
     return { ...spec, kg, reps, why, done: [] };
   }

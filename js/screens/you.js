@@ -1,6 +1,8 @@
 import { html } from '../html.js';
 import { GOALS } from '../core/plan.js';
-import { STAGES } from '../core/gym.js';
+import { STAGES, AIMS } from '../core/gym.js';
+import { aimsFor } from '../core/body.js';
+import { rangeCard, bodyFields, readBody } from './setup.js';
 import { sound } from '../sound.js';
 import { saveFile } from '../share.js';
 import { friendBanner, backToMe } from './today.js';
@@ -18,12 +20,17 @@ export function you(app, { confirming = false } = {}) {
         <h1>${store.me.name === 'You' ? 'Your settings' : store.me.name}</h1>
         <div class="stack" style="gap:10px"><h2>How long you have been training</h2><div class="choices">${STAGES.map((s, i) => option('stage', i, s.span, store.stage === i))}</div>
           ${store.data.gym?.plan && html`<p class="muted small">You shaped your own gym plan, so it stays as it is.</p>`}</div>
-        <div class="stack" style="gap:10px"><h2>What you want most</h2><div class="choices">${Object.entries(GOALS).map(([id, g]) => option('goal', id, g.name, (me.goal ?? 'habit') === id))}</div></div>
+        <div class="stack" style="gap:10px"><h2>Height and weight</h2>
+          ${me.body && rangeCard(me.body, store.stage)}
+          <form class="stack" style="gap:10px">${bodyFields(me.body)}<button class="btn second">${me.body ? 'Update' : 'Save'}</button></form>
+          ${me.body && html`<button class="link" data-do="noBody">Remove them from this phone</button>`}</div>
+        <div class="stack" style="gap:10px"><h2>What you train for at the gym</h2><div class="choices">${aimsFor(me.body, AIMS).map(([id, a]) => option('aim', id, a.name, me.aim === id))}</div></div>
+        <div class="stack" style="gap:10px"><h2>What you want from short sets</h2><div class="choices">${Object.entries(GOALS).map(([id, g]) => option('goal', id, g.name, (me.goal ?? 'habit') === id))}</div></div>
         <div class="stack" style="gap:10px"><h2>Moves that suit you</h2><div class="choices inline">${option('seated', '', 'Standing', !me.seated)}${option('seated', '1', 'Seated only', me.seated)}</div></div>
         <div class="stack" style="gap:10px"><h2>Sound and voice</h2><div class="choices inline">${option('sound', '1', 'On', store.data.sound)}${option('sound', '', 'Off', !store.data.sound)}</div></div>
         <div class="card stack">
           <h2>What Baton knows</h2>
-          <p class="muted">Your camera is read on this phone only. No picture is shown, saved or sent. Your location and your routes stay on this phone too. Friends get your nickname, the days you moved, your pace, your last gym workout and your ghost: a few joint positions and your rhythm. The map company sees which area of the map you look at, as with any online map.</p>
+          <p class="muted">Your camera is read on this phone only. No picture is shown, saved or sent. Your location, routes, height and weight stay on this phone too. Friends get your nickname, the days you moved, your pace, your last gym workout and your ghost: a few joint positions and your rhythm. The map company sees which area of the map you look at, as with any online map.</p>
         </div>
         <div class="card stack" style="gap:12px">
           <div><h2>Your profile</h2><p class="muted small">There is no password. Your profile and history live on this phone. Save a file to keep them safe, or to sign in on a new phone.</p></div>
@@ -49,6 +56,9 @@ export function you(app, { confirming = false } = {}) {
       async backup() { if (await saveFile(new File([store.backup()], 'baton-profile.json', { type: 'application/json' })) !== 'cancelled') app.toast('Profile saved.'); },
       restore: () => document.getElementById('restore').click(),
       goal: (el) => setMe({ goal: el.dataset.value }),
+      aim: (el) => setMe({ aim: el.dataset.value }),
+      noBody: () => setMe({ body: null }),
+      submit(form) { const body = readBody(app, form); if (body) { setMe({ body }); app.toast('Saved on this phone.'); } },
       seated: (el) => setMe({ seated: Boolean(el.dataset.value) }),
       sound(el) { sound.on = Boolean(el.dataset.value); store.save({ sound: sound.on }); app.go('you'); },
       skip(el) { store.save({ dayOffset: dayOffset + Number(el.dataset.value) }); app.go('today'); },

@@ -1,6 +1,6 @@
 import { html, distance, plural, icons, inside } from '../html.js';
 import { EXERCISES } from '../core/lessons.js';
-import { describe, bestSet, beside, answer } from '../core/gym.js';
+import { describe, bestSet, beside, answer, walkFor } from '../core/gym.js';
 import { crewStreak } from '../core/crew.js';
 import { crossed } from '../core/route.js';
 import { unpackGhost, guideGhost } from '../core/ghost.js';
@@ -24,6 +24,7 @@ function verdict({ name, id, theirs, mine }) {
 export function gymDone(app, result) {
   const { workout, best, versus, volume, reps, before, after } = result;
   const { store } = app;
+  const walk = walkFor(store.data.me.aim);
   const place = crossed(before, after); // a small note here: nobody ran anywhere
   const favourite = Math.max(0, workout.lifts.findIndex((l) => l.id === best[0]?.id));
   const dare = result.dare ?? favourite;
@@ -46,6 +47,7 @@ export function gymDone(app, result) {
         </div>
         <details class="card"><summary><div><h2>Your challenge to them</h2><p class="muted small" id="dared">${dareText(dare)}</p></div></summary>
           <div class="choices" style="margin-top:14px">${workout.lifts.map((l, i) => html`<button class="choice" data-do="dare" data-value="${i}" aria-pressed="${i === dare}">${EXERCISES[l.id].name}<small>${setsText(l.id, l.sets)}</small></button>`)}</div></details>
+        ${walk > 0 && html`<p><strong>Still have ${walk} minutes?</strong> An easy walk finishes the job. Tap Record on Today to count it.</p>`}
         <p class="muted small">This also moved your crew ${distance(after - before)} along its shared route${place ? `, to ${place.name}` : ''}.</p>
         <div class="actions push foot"><button class="btn main" data-do="pass">${versus ? 'Pass it back' : 'Pass the baton'}</button><button class="link" data-do="home">Not now</button></div>
       </section>`,

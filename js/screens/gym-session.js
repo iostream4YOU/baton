@@ -186,7 +186,7 @@ export function gymSession(app, { swapping = false } = {}) {
         sound.rep(done.length);
         navigator.vibrate?.(14);
         const message = cheer(done.length - 1, reps);
-        store.updateLive({ last: at, restUntil: allDone() ? 0 : Date.now() + lift.rest * 1000 });
+        store.updateLive({ last: at, restUntil: allDone() ? 0 : Date.now() + (now.rest ?? lift.rest) * 1000 });
         if (done.length === now.sets && !allDone()) {
           store.updateLive({ at: nextOpen() });
           app.go('gymSession');

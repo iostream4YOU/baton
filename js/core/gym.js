@@ -20,13 +20,13 @@ export const STAGES = [
 export const LIFTS = {
   goblet: { step: 2, start: [8, 14, 20, 26], rest: 90, swap: ['legpress', 'bsquat'] },
   legpress: { step: 5, start: [30, 70, 110, 150], rest: 90, swap: ['goblet', 'bsquat'] },
-  bsquat: { step: 2.5, start: [20, 40, 70, 100], rest: 150, big: true, swap: ['legpress', 'goblet'] },
+  bsquat: { step: 2.5, start: [20, 40, 60, 80], rest: 150, big: true, swap: ['legpress', 'goblet'] },
   rdl: { step: 2.5, start: [16, 40, 60, 90], rest: 120, big: true, swap: ['legcurl', 'hipthrust'] },
-  deadlift: { step: 2.5, start: [20, 50, 90, 130], rest: 150, big: true, swap: ['rdl', 'hipthrust'] },
+  deadlift: { step: 2.5, start: [20, 50, 80, 100], rest: 150, big: true, swap: ['rdl', 'hipthrust'] },
   hipthrust: { step: 5, start: [10, 40, 70, 100], rest: 90, swap: ['rdl', 'legcurl'] },
   legcurl: { step: 2.5, start: [10, 25, 35, 45], rest: 75, swap: ['rdl', 'hipthrust'] },
   chestpress: { step: 2.5, start: [10, 30, 45, 60], rest: 90, swap: ['bench', 'dbpress'] },
-  bench: { step: 2.5, start: [20, 35, 60, 85], rest: 150, big: true, swap: ['chestpress', 'dbpress'] },
+  bench: { step: 2.5, start: [20, 35, 50, 65], rest: 150, big: true, swap: ['chestpress', 'dbpress'] },
   dbpress: { step: 2, start: [4, 10, 16, 22], rest: 90, swap: ['raise', 'chestpress'] },
   raise: { step: 1, start: [2, 5, 8, 10], rest: 60, swap: ['dbpress'] },
   pulldown: { step: 2.5, start: [20, 35, 50, 65], rest: 90, swap: ['seatedrow', 'row'] },
@@ -62,13 +62,32 @@ export const planFrom = (style) => STYLES[style].days.map(([name, lifts]) => ({ 
 /** The lifts people know their numbers for. */
 export const KNOWN_LIFTS = ['bench', 'bsquat', 'deadlift', 'dbpress'];
 
-/** Sets and the rep range for one lift. Heavy lifts use fewer reps once someone is used to them. */
-export function prescribe(id, stage) {
+/**
+ * What someone trains for. It shapes every workout.
+ *   big, small  rep range for heavy lifts and for the rest
+ *   rest        how long to rest, compared with usual
+ *   walk        minutes of easy cardio to finish with
+ */
+export const AIMS = {
+  lean: { name: 'Lose fat', hint: 'More reps, shorter rests, a walk to finish', big: [8, 12], small: [12, 15], rest: 0.75, walk: 15 },
+  muscle: { name: 'Build muscle', hint: 'Medium reps and an extra set where it counts', big: [6, 10], small: [8, 12], rest: 1, walk: 0 },
+  strong: { name: 'Get stronger', hint: 'Heavier, fewer reps, longer rests', big: [3, 6], small: [6, 10], rest: 1.25, walk: 0 },
+  fit: { name: 'Feel fit and healthy', hint: 'A balance of everything, with a short walk', big: [5, 8], small: [8, 12], rest: 1, walk: 10 },
+};
+const USUAL = { big: [5, 8], small: [8, 12], rest: 1, walk: 0 };
+const rulesFor = (aim) => AIMS[aim] ?? USUAL;
+export const walkFor = (aim) => rulesFor(aim).walk;
+
+/** Sets, reps and rest for one lift. In the first months everyone learns with higher reps, whatever they train for. */
+export function prescribe(id, stage, aim) {
   const lift = LIFTS[id];
-  if (lift.hold) return { id, sets: stage ? 3 : 2, lo: 20, hi: 60 };
-  if (!stage) return { id, sets: 2, lo: 8, hi: 12 };
-  if (lift.big) return { id, sets: stage > 1 ? 4 : 3, lo: 5, hi: 8 };
-  return { id, sets: 3, lo: 8, hi: 12 };
+  const rules = rulesFor(aim);
+  const rest = Math.round((lift.rest * rules.rest) / 15) * 15;
+  if (lift.hold) return { id, sets: stage ? 3 : 2, lo: 20, hi: 60, rest };
+  if (!stage) return { id, sets: aim === 'muscle' ? 3 : 2, lo: aim === 'lean' ? 10 : 8, hi: aim === 'lean' ? 15 : 12, rest };
+  const [lo, hi] = lift.big ? rules.big : rules.small;
+  const extra = aim === 'muscle' && stage > 1 && !lift.big && lift.rest >= 90 ? 1 : 0;
+  return { id, sets: (lift.big && (stage > 1 || aim === 'strong') ? 4 : 3) + extra, lo, hi, rest };
 }
 
 export function starterPlan(stage, { seated = false } = {}) {
@@ -107,7 +126,7 @@ export function fromKnown({ id, lo, hi }, { known, stage }) {
   const ratios = Object.entries(known).map(([k, set]) => strength(set) / strength([LIFTS[k].start[stage], 8])).sort((a, b) => a - b);
   if (!ratios.length || !step) return null;
   const typical = Math.max(0.5, Math.min(2, ratios[ratios.length >> 1]));
-  return { kg: Math.max(step, roundTo(start[stage] * typical * 0.9, step)), reps: lo, why: 'first' };
+  return { kg: Math.max(step, roundTo(start[stage] * typical * 0.8, step)), reps: lo, why: 'first' };
 }
 
 /** Three lighter sets before a heavy one. */
@@ -119,10 +138,10 @@ const LONG_BREAK = 14; // days
  * What to lift next. First fill the rep range, then add the smallest weight step and start the range again.
  * @returns {{ kg, reps, why: 'first'|'known'|'up'|'more'|'same'|'reset'|'back' }}
  */
-export function nextTarget({ id, sets, lo, hi }, { log, stage, today, known = {} }) {
+export function nextTarget({ id, sets, lo, hi }, { log, stage, today, known = {}, size = 1 }) {
   const lift = LIFTS[id];
   const past = history(log, id);
-  if (!past.length) return fromKnown({ id, lo, hi }, { known, stage }) ?? { kg: lift.start[stage], reps: lo, why: 'first' };
+  if (!past.length) return fromKnown({ id, lo, hi }, { known, stage }) ?? { kg: roundTo(lift.start[stage] * (stage > 1 ? Math.min(1, size) : size), lift.step), reps: lo, why: 'first' };
   const last = past.at(-1);
   const kg = Math.max(...last.sets.map((s) => s[0]));
   const lighter = Math.min(Math.max(0, kg - lift.step), roundTo(kg * 0.9, lift.step));
@@ -160,20 +179,21 @@ export const WHY = {
  * day.sets holds a friend's sets when this is their workout. Then the number of sets follows theirs, so both
  * line up, and a lift you never did starts from their reps. The weight is always your own.
  */
-export function buildWorkout(day, { log, stage, today, known, short = false }) {
+export function buildWorkout(day, { log, stage, today, known, aim, size, short = false }) {
   const chosen = short ? day.lifts.slice(0, 3) : day.lifts;
   const lifts = chosen.map((id) => {
-    const spec = prescribe(id, stage);
+    const spec = prescribe(id, stage, aim);
     const theirs = day.sets?.[id];
     if (theirs) spec.sets = Math.max(1, Math.min(stage ? 5 : 3, theirs.length));
-    const target = nextTarget(spec, { log, stage, today, known });
+    const target = nextTarget(spec, { log, stage, today, known, size });
     if (theirs && target.why === 'first' && !LIFTS[id].hold) target.reps = Math.max(5, Math.min(12, bestSet(theirs)[1]));
     if (short) spec.sets = Math.min(2, spec.sets);
     return { ...spec, target };
   });
-  return { name: day.name, lifts, minutes: minutesFor(lifts) };
+  const walk = short ? 0 : walkFor(aim);
+  return { name: day.name, lifts, walk, minutes: minutesFor(lifts) + walk };
 }
-export const minutesFor = (lifts) => Math.max(5, Math.round((4 + lifts.reduce((sum, l) => sum + l.sets * (40 + LIFTS[l.id].rest), 0) / 60) / 5) * 5);
+export const minutesFor = (lifts) => Math.max(5, Math.round((4 + lifts.reduce((sum, l) => sum + l.sets * (40 + (l.rest ?? LIFTS[l.id].rest)), 0) / 60) / 5) * 5);
 
 /** Reps moved, for the crew. Ten seconds of holding counts as three reps, so a plank is worth doing too. */
 export const repsIn = (lifts) => lifts.reduce((sum, l) => sum + l.sets.reduce((n, [, reps]) => n + (LIFTS[l.id].hold ? Math.round(reps * 0.3) : reps), 0), 0);

@@ -38,7 +38,7 @@ export function welcome(app) {
           <p id="text" aria-live="polite">Meera is a sample friend. Tap to do one knee lift together.</p>
           <button class="btn main" id="go" data-do="go">Move with Meera</button>
           <button class="btn glass" data-do="start">Set up my profile</button>
-          <button class="link" data-do="back">I have used Baton before</button>
+          <button class="link" data-do="back">Already have a profile? Sign in</button>
         </div>
       </section>`,
     actions: {

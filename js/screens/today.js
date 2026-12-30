@@ -103,6 +103,7 @@ function gymToday(app, { short = false } = {}) {
             <div class="row"><div><h2>${trained && !live ? `Next time: ${workout.name}` : workout.name}</h2><p class="muted small">${plural(workout.lifts.length, 'exercise')}, about ${workout.minutes} min</p></div>
               <button class="pill quiet" data-do="plan">My plan</button></div>
             ${liftRows(workout.lifts)}
+            ${workout.walk > 0 && html`<p class="muted small">Then ${workout.walk} minutes of easy walking.</p>`}
             <div class="segments" role="group" aria-label="Length of today's workout"><button data-do="full" aria-pressed="${!short}">Full</button><button data-do="short" aria-pressed="${short}">Busy day</button></div>
           </div>
         </div>

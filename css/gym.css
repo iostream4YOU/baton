@@ -76,3 +76,18 @@ details p { margin-top: 8px; }
 .visit li::before { content: counter(visit); position: absolute; left: 0; top: 2px; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: rgb(244 247 242 / 12%); font-size: 14px; font-weight: 800; }
 .visit span { font-size: 15px; }
 .welcome .panel .link { justify-self: center; margin: -8px 0 -10px; }
+.pair-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.pair-fields label { display: grid; gap: 6px; }
+.pair-fields .field { text-align: center; font-size: 26px; font-weight: 800; font-variant-numeric: tabular-nums; }
+/* A line with the healthy part lit. You are the white dot, wherever it is. */
+.range { position: relative; height: 40px; margin: 6px 2px 0; }
+.range::before { content: ''; position: absolute; inset: 6px 0 auto; height: 8px; border-radius: 9px; background: rgb(244 247 242 / 12%); }
+.range i { position: absolute; top: 6px; height: 8px; border-radius: 9px; background: var(--lime); }
+.range b { position: absolute; top: 0; width: 20px; height: 20px; margin-left: -10px; border-radius: 50%; background: var(--text); box-shadow: 0 0 0 4px var(--card-a); }
+.range span { position: absolute; top: 24px; transform: translateX(-50%); font-size: 14px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+.fits { margin-left: 8px; color: var(--on-lime); background: var(--lime); border-color: var(--lime); }
+.why { display: grid; gap: 6px; margin: 0; padding-left: 18px; color: var(--muted); font-size: 15px; }
+.why li::marker { color: var(--lime); }
+
+/* The fade under a floating button reaches below the page. It must not add empty space to scroll into. */
+.page { overflow: clip; }

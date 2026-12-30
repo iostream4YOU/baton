@@ -1,12 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { STAGES, LIFTS, starterPlan, liftsFor, prescribe, nextTarget, buildWorkout, stuck, records, repsIn, volume, answer, insight, bestSet, beside, adjust, suited, kilos, fromKnown, warmUp, planFrom, STYLES, packWorkout, unpackWorkout, packPlan, unpackPlan, describe } from '../js/core/gym.js';
+import { STAGES, LIFTS, starterPlan, liftsFor, prescribe, nextTarget, buildWorkout, stuck, records, repsIn, volume, answer, insight, bestSet, beside, adjust, suited, kilos, fromKnown, warmUp, AIMS, planFrom, STYLES, packWorkout, unpackWorkout, packPlan, unpackPlan, describe } from '../js/core/gym.js';
 import { EXERCISES, LESSONS } from '../js/core/lessons.js';
 import { BASICS } from '../js/core/basics.js';
 import { currentChallenge } from '../js/core/together.js';
 import { newMember, addWorkout, crewMetres, mergeMembers, fitCrew, MAX_CREW } from '../js/core/crew.js';
 import { encodeBaton, decodeBaton } from '../js/core/link.js';
 import { Store } from '../js/store.js';
+import { healthy, suggestAim, sizeFactor, isBody, aimsFor } from '../js/core/body.js';
 
 const bench = { id: 'bench', sets: 3, lo: 5, hi: 8 };
 const session = (day, ...sets) => ({ day, name: 'Push', lifts: [{ id: 'bench', sets }] });
@@ -241,4 +242,38 @@ test('every split is made of lifts we teach, and experienced people keep theirs'
   const opened = decodeBaton(encodeBaton({ crew: store.data.crew, from: store.me.id })).crew.members[store.me.id];
   assert.deepEqual(unpackWorkout(opened.gym).dare, { id: 'deadlift', set: [180, 3] });
   assert.ok(store.restore(store.backup()));
+});
+
+test('the healthy range follows height, and people at the edges are placed correctly', () => {
+  assert.deepEqual(healthy({ height: 175, weight: 82 }), { bmi: 26.8, low: 57, high: 76, middle: 67, where: 'above', away: 6 });
+  assert.equal(healthy({ height: 175, weight: 76 }).where, 'within');
+  assert.deepEqual([healthy({ height: 170, weight: 48 }).where, healthy({ height: 170, weight: 48 }).away], ['below', 5]);
+  for (const bad of [null, {}, { height: 1.75, weight: 70 }, { height: 175, weight: NaN }]) assert.ok(!isBody(bad));
+});
+
+test('the suggested goal never pushes weight loss on someone light, or on an experienced lifter', () => {
+  assert.equal(suggestAim({ height: 175, weight: 95 }, 0), 'lean');
+  assert.equal(suggestAim({ height: 175, weight: 95 }, 3), 'strong');
+  for (const stage of [0, 1, 2, 3]) assert.equal(suggestAim({ height: 175, weight: 50 }, stage), 'muscle');
+  assert.equal(suggestAim(null, 0), null);
+  assert.ok(!aimsFor({ height: 175, weight: 50 }, AIMS).some(([id]) => id === 'lean'));
+  assert.equal(aimsFor(null, AIMS).length, 4);
+});
+
+test('a goal and a body really change the workout', () => {
+  const [day] = starterPlan(1);
+  const plan = (aim, body) => buildWorkout(day, { log: [], stage: 1, today: 100, aim, size: sizeFactor(body) });
+  const [lean, strong] = [plan('lean'), plan('strong')];
+  assert.ok(lean.lifts[0].lo > strong.lifts[0].lo && lean.lifts[0].rest < strong.lifts[0].rest);
+  assert.ok(lean.walk > 0 && strong.walk === 0);
+  assert.ok(plan('fit', { height: 160, weight: 52 }).lifts[0].target.kg < plan('fit', { height: 185, weight: 85 }).lifts[0].target.kg);
+  for (const aim of Object.keys(AIMS)) for (const stage of [0, 1, 2, 3]) for (const id of Object.keys(LIFTS)) { const s = prescribe(id, stage, aim); assert.ok(s.lo < s.hi && s.sets >= 2 && s.sets <= 4 && s.rest >= 45, `${aim} ${id}`); }
+});
+
+test('height and weight never leave the phone in a link', () => {
+  const store = joined({ body: { height: 173, weight: 91.5 }, aim: 'lean' });
+  const link = encodeBaton({ crew: store.data.crew, from: store.me.id });
+  const text = Buffer.from(link, 'base64url').toString();
+  assert.ok(!text.includes('173') && !text.includes('91.5') && !text.includes('lean'));
+  assert.deepEqual(store.data.me.body, { height: 173, weight: 91.5 });
 });
